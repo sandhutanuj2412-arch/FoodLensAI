@@ -1,0 +1,45 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Dataset
+data/
+datasets/
+
+# Trained models
+models/
+*.h5
+*.keras
+*.pt
+*.pth
+*.onnx
+*.tflite
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs and temporary files
+*.log
+temp/
+tmp/
+
+# Generated research documents
+extracted_*.txt
+corrected_body_check.txt
+pdf_structure.json
+paragraphs_map.txt

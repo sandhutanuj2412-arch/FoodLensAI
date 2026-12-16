@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodLens AI — Indian Food Classification</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Background Glow Accents -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">🍲</div>
+        <div class="brand-text">
+          <h1>FoodLens AI</h1>
+          <span class="brand-tag">Computer Vision Classifier</span>
+        </div>
+      </div>
+      <div class="header-status">
+        <div id="health-badge" class="status-pill status-checking" title="Checking FastAPI backend status">
+          <span class="status-dot"></span>
+          <span id="health-text">Checking API...</span>
+        </div>
+        <button id="settings-toggle-btn" class="icon-btn" title="API Settings" aria-label="Configure API URL">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Config Drawer / Modal -->
+  <div id="settings-panel" class="settings-panel hidden" role="region" aria-label="API Settings">
+    <div class="settings-content">
+      <label for="api-url-input"><strong>API Base URL:</strong></label>
+      <div class="settings-input-group">
+        <input type="url" id="api-url-input" placeholder="http://127.0.0.1:8000" />
+        <button id="save-api-url-btn" class="btn btn-secondary">Save & Check</button>
+      </div>
+      <p class="settings-hint">Configurable endpoint URL for local or deployed FastAPI backends.</p>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <h2 class="hero-title">Identify Indian Dishes with Precision</h2>
+      <p class="hero-subtitle">
+        Powered by transfer learning with MobileNetV2 trained on 30 regional Indian delicacies.
+      </p>
+    </section>
+
+    <!-- App Card -->
+    <section class="classifier-card">
+      <!-- Upload Zone -->
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload an image of Indian food">
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp" class="file-input" />
+        <div class="drop-zone-content">
+          <div class="upload-icon-circle">
+            <svg class="upload-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h3 class="upload-heading">Click or Drag & Drop Food Image</h3>
+          <p class="upload-subtext">Supports JPEG, PNG, WEBP, BMP up to 15 MB</p>
+          <button type="button" class="btn btn-primary browse-btn" id="browse-btn">
+            Select Photo
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview & Action Section (Hidden initially) -->
+      <div id="preview-section" class="preview-section hidden">
+        <div class="preview-card">
+          <div class="image-wrapper">
+            <img id="image-preview" src="" alt="Selected food preview" />
+            <div id="scanner-line" class="scanner-line hidden"></div>
+          </div>
+          <div class="preview-details">
+            <div class="file-meta">
+              <span id="preview-filename" class="preview-filename">filename.jpg</span>
+              <span id="preview-filesize" class="preview-filesize">0.0 MB</span>
+            </div>
+            <div class="preview-actions">
+              <button id="classify-btn" class="btn btn-accent">
+                <span class="btn-text">Classify Dish</span>
+                <span class="btn-spinner hidden"></span>
+              </button>
+              <button id="remove-btn" class="btn btn-outline" aria-label="Remove image">
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State Overlay -->
+      <div id="loading-state" class="loading-state hidden" aria-live="polite">
+        <div class="pulse-loader">
+          <div class="spinner-ring"></div>
+          <span class="loader-emoji">🍛</span>
+        </div>
+        <p class="loading-text">Extracting image features and computing food probabilities...</p>
+      </div>
+
+      <!-- Error Message Banner -->
+      <div id="error-banner" class="error-banner hidden" role="alert">
+        <div class="error-icon">⚠️</div>
+        <div class="error-details">
+          <h4 id="error-title">Classification Error</h4>
+          <p id="error-message">Unable to classify image.</p>
+        </div>
+        <div class="error-actions">
+          <button id="retry-btn" class="btn btn-sm btn-retry">Retry</button>
+          <button id="dismiss-error-btn" class="icon-dismiss-btn" aria-label="Dismiss error">✕</button>
+        </div>
+      </div>
+
+      <!-- Results View -->
+      <div id="results-section" class="results-section hidden" aria-live="polite">
+        <div class="results-header">
+          <span class="section-tag">Classification Results</span>
+          <button id="reset-btn" class="btn btn-sm btn-outline">Analyze Another Image</button>
+        </div>
+
+        <!-- Top Prediction Card -->
+        <div class="top-prediction-card">
+          <div class="prediction-main">
+            <span class="top-label">Top Prediction</span>
+            <h3 id="top-food-name" class="top-food-name">Chole Bhature</h3>
+            <div class="confidence-badge" id="confidence-badge">
+              <span id="top-confidence-value">99.48%</span> Confidence
+            </div>
+          </div>
+          <div class="top-bar-container">
+            <div class="progress-bar-bg">
+              <div id="top-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top 3 Ranking Table -->
+        <div class="ranking-container">
+          <h4 class="ranking-title">Top 3 Candidates</h4>
+          <div id="candidates-list" class="candidates-list">
+            <!-- Dynamic items populated by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30 Classes Reference Pill List -->
+    <section class="classes-supported-section">
+      <details class="classes-accordion">
+        <summary class="accordion-summary">
+          <span>Supported Classes (30 Indian Dishes)</span>
+          <span class="accordion-arrow">▼</span>
+        </summary>
+        <div id="classes-chips" class="classes-grid">
+          <!-- Populated from API or static fallback -->
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>FoodLens AI • MobileNetV2 Transfer Learning • FastAPI Backend</p>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
+
